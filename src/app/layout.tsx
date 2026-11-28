@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next'
 import { Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
-import 'leaflet/dist/leaflet.css'
+// NOTE: leaflet/dist/leaflet.css is intentionally NOT imported here.
+// It is imported only on the explore-india pages that actually use maps,
+// avoiding a ~37 KB CSS parse cost on every other page.
 import ScrollReveal from '@/components/ui/ScrollReveal'
 import CustomCursor from '@/components/ui/CustomCursor'
 import {

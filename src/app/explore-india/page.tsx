@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import 'leaflet/dist/leaflet.css'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'

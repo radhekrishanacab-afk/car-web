@@ -42,6 +42,7 @@ export default function FAQSection() {
                 fill
                 sizes="380px"
                 className="object-contain"
+                loading="lazy"
                 style={{ filter: 'drop-shadow(0 14px 28px rgba(0,0,0,0.18))' }}
               />
             </div>
