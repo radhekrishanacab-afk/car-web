@@ -5,33 +5,34 @@ import { useEffect } from 'react'
 /**
  * ScrollReveal
  * ------------
- * Scroll-triggered entrance animations for elements that explicitly declare
- * a data-reveal attribute. Sections are NOT auto-animated — this keeps
- * images and links visible immediately and prevents any load-time flicker.
+ * Scroll-triggered entrance animations. Only elements that explicitly
+ * declare data-reveal / data-reveal-stagger animate.
  *
- * Supported directions via data-reveal attribute:
- *   data-reveal="left"   → slide in from the left
- *   data-reveal="right"  → slide in from the right
- *   data-reveal="up"     → slide up from below
- *   data-reveal="down"   → slide down from above
- *   data-reveal="zoom"   → zoom + fade in
- *   data-reveal="fade"   → fade only
- *
- * Children of a [data-reveal-stagger] container animate one after another.
- *
- * Uses IntersectionObserver for performant, on-demand triggering.
+ * Key design decisions:
+ * 1. Adds `js-ready` to <html> FIRST — the CSS only hides elements once
+ *    this class is present, so a slow or failed JS load never leaves
+ *    content permanently invisible (the blank-white-page bug).
+ * 2. Uses IntersectionObserver with a generous rootMargin so elements
+ *    reveal slightly before they scroll into view — feels instant.
+ * 3. Skips entirely on prefers-reduced-motion.
  */
 export default function ScrollReveal() {
   useEffect(() => {
     if (typeof window === 'undefined') return
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReduced) return
 
-    // Only animate elements that explicitly opt-in via data-reveal or
-    // data-reveal-stagger. We do NOT auto-annotate <section> elements —
-    // that caused entire sections (and their images) to be hidden until
-    // scrolled into view, making the page feel slow.
+    // Always mark JS as ready so the CSS guard fires, even when animations
+    // are skipped — this unblocks the opacity: 0 fallback path.
+    document.documentElement.classList.add('js-ready')
+
+    if (prefersReduced) {
+      // Make everything visible immediately.
+      document.querySelectorAll<HTMLElement>('[data-reveal], [data-reveal-stagger]')
+        .forEach((el) => el.classList.add('reveal-visible'))
+      return
+    }
+
     const targets = document.querySelectorAll<HTMLElement>(
       '[data-reveal], [data-reveal-stagger]'
     )
@@ -50,7 +51,9 @@ export default function ScrollReveal() {
           }
         })
       },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+      // Trigger 100 px before the element reaches the viewport bottom —
+      // content appears before the user sees the edge, feeling instant.
+      { threshold: 0.05, rootMargin: '0px 0px 100px 0px' }
     )
 
     targets.forEach((el) => observer.observe(el))
