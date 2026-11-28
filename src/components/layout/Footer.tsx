@@ -16,7 +16,6 @@ const quickLinks = [
   { href: '/vehicles', label: 'Our Cars' },
   { href: '/services', label: 'Services' },
   { href: '/routes', label: 'Routes' },
-  { href: '/explore-india', label: 'Tourist Places' },
   { href: '/blog', label: 'Travel Blog' },
   { href: '/contact', label: 'Contact Us' },
 ]
