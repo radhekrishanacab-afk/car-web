@@ -2,10 +2,13 @@
 
 import { MessageCircle } from 'lucide-react'
 import { buildWAUrl, buildGeneralEnquiryMessage } from '@/lib/whatsapp'
+import { saveEnquiry } from '@/lib/save-enquiry'
 
 interface Props {
   whatsappNumber?: string
   message?: string
+  /** Pre-built subject for admin panel. If omitted, page title is used. */
+  subject?: string
   label?: string
   className?: string
   variant?: 'floating' | 'inline' | 'primary'
@@ -14,20 +17,26 @@ interface Props {
 export default function WhatsAppButton({
   whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '919723097832',
   message,
+  subject,
   label = 'WhatsApp Enquiry',
   className = '',
   variant = 'inline',
 }: Props) {
   const handleClick = () => {
-    // When no explicit message is provided, build a general enquiry that
-    // reflects the exact page the customer is currently on.
-    const msg =
-      message ??
-      buildGeneralEnquiryMessage({
-        sourcePage: typeof document !== 'undefined' ? document.title : null,
-        pageUrl: typeof window !== 'undefined' ? window.location.href : null,
-      })
+    const pageTitle = typeof document !== 'undefined' ? document.title : ''
+    const pageUrl   = typeof window  !== 'undefined' ? window.location.href : ''
+
+    const msg = message ?? buildGeneralEnquiryMessage({ sourcePage: pageTitle, pageUrl })
     const url = buildWAUrl(msg, whatsappNumber)
+
+    // Save to admin panel (fire-and-forget)
+    saveEnquiry({
+      name: 'Website Visitor',
+      phone: '',
+      subject: subject || `General Enquiry — ${pageTitle}`,
+      message: msg,
+    })
+
     const opened = window.open(url, '_blank', 'noopener,noreferrer')
     if (!opened) {
       alert('Could not open WhatsApp automatically. Please contact us at +91 97230 97832.')
