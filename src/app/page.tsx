@@ -10,7 +10,7 @@ import WhyChooseUs from '@/components/home/WhyChooseUs'
 import FAQSection from '@/components/home/FAQSection'
 import ContactCTA from '@/components/home/ContactCTA'
 import BlogSection from '@/components/home/BlogSection'
-import { getRoutesWithFares } from '@/lib/services/route-service'
+import { getRoutesWithFares, getAhmedabadRoutes } from '@/lib/services/route-service'
 import { getAllActiveCities } from '@/lib/services/city-service'
 import { getActiveVehicles } from '@/lib/services/vehicle-service'
 import { jsonLdHtml, faqJsonLd, HOME_FAQS, PAGE_SEO_DEFAULTS } from '@/lib/site'
@@ -23,11 +23,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [routesWithFares, allCities, vehicles] = await Promise.all([
-    getRoutesWithFares(8).catch(() => []),
+  const [ahmedabadRoutes, allCities, vehicles] = await Promise.all([
+    getAhmedabadRoutes(10).catch(() => []),
     getAllActiveCities().catch(() => []),
     getActiveVehicles().catch(() => []),
   ])
+
+  // Find Ahmedabad city ID so the section pre-selects it
+  const ahmedabadCity = allCities.find(
+    (c) => c.slug === 'ahmedabad' || c.name.toLowerCase() === 'ahmedabad'
+  )
+
+  // Fall back to generic routes if Ahmedabad has no data
+  const initialRoutes = ahmedabadRoutes.length > 0
+    ? ahmedabadRoutes
+    : await getRoutesWithFares(8).catch(() => [])
 
   return (
     <>
@@ -40,7 +50,11 @@ export default async function HomePage() {
         <AboutSection />
 
         {/* 3. Popular Routes & Fares */}
-        <RouteFareSection initialRoutes={routesWithFares} allCities={allCities} />
+        <RouteFareSection
+          initialRoutes={initialRoutes}
+          allCities={allCities}
+          defaultOriginId={ahmedabadCity?.id}
+        />
 
         {/* 4. Choose Your Next Trip — vehicle slider */}
         <VehicleSliderSection />

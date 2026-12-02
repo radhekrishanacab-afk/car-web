@@ -28,14 +28,15 @@ interface RouteResult {
 interface Props {
   initialRoutes: RouteResult[]
   allCities: City[]
+  defaultOriginId?: number
 }
 
-export default function RouteFareSection({ initialRoutes, allCities }: Props) {
-  const [originId, setOriginId] = useState('')
+export default function RouteFareSection({ initialRoutes, allCities, defaultOriginId }: Props) {
+  const [originId, setOriginId] = useState(defaultOriginId ? String(defaultOriginId) : '')
   const [destId, setDestId] = useState('')
   const [routes, setRoutes] = useState<RouteResult[]>(initialRoutes)
   const [loading, setLoading] = useState(false)
-  const [searched, setSearched] = useState(false)
+  const [searched, setSearched] = useState(initialRoutes.length > 0)
 
   // Collect all unique vehicle names from all routes
   const vehicleNames = Array.from(
@@ -193,7 +194,7 @@ export default function RouteFareSection({ initialRoutes, allCities }: Props) {
             <p className="text-gray-500 text-sm">
               {searched
                 ? 'No routes found for the selected cities. Please try a different combination.'
-                : 'Select cities above to search for routes and fares.'}
+                : 'Select a city above to search for routes and fares.'}
             </p>
             {!searched && (
               <p className="text-xs text-gray-400 mt-2">

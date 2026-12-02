@@ -51,3 +51,31 @@ export async function getRoutesWithFares(limit = 8) {
     })),
   }))
 }
+
+export async function getAhmedabadRoutes(limit = 10) {
+  const rows = await prisma.route.findMany({
+    where: {
+      isActive: true,
+      originCity: { slug: 'ahmedabad' },
+    },
+    include: {
+      originCity: true,
+      destinationCity: true,
+      priceOverrides: {
+        where: { isActive: true },
+        include: { vehicle: true },
+        orderBy: { vehicle: { displayOrder: 'asc' } },
+      },
+    },
+    take: limit,
+    orderBy: { destinationCity: { name: 'asc' } },
+  })
+  return rows.map((r) => ({
+    ...r,
+    distanceKm: r.distanceKm != null ? Number(r.distanceKm) : null,
+    priceOverrides: r.priceOverrides.map((p) => ({
+      ...p,
+      oneWayFare: Number(p.oneWayFare),
+    })),
+  }))
+}
